@@ -14,9 +14,9 @@ const PETALS = [
 ];
 function drawPetals(box) {
   box.innerHTML = `<svg viewBox="0 0 2000 1200">${PETALS.map(([x, y, w, h, trim]) =>
-    `<g><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><image href="assets/petals.webp" width="2000" height="1200"${trim ? ` style="clip-path:polygon(${trim.replace(/\d+/g, '$&px')})"` : ''}/></svg></g>`).join('')}</svg>`;
+    `<g><g><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><image href="assets/petals.webp" width="2000" height="1200"${trim ? ` style="clip-path:polygon(${trim.replace(/\d+/g, '$&px')})"` : ''}/></svg></g></g>`).join('')}</svg>`;
   if (still) return;
-  $$('g', box).forEach((p, i) => {
+  $$(':scope > svg > g', box).forEach((p, i) => {
     const [x, y, w, h] = PETALS[i];
     const atEdge = x === 0 || x + w >= 2000; // cut off in the file, so only move along the edge
     const side = i % 2 ? 1 : -1;
@@ -31,6 +31,62 @@ function drawPetals(box) {
     const duration = 7000 + i % 5 * 1100;
     p.animate(loop, { duration, delay: -Math.random() * duration, iterations: Infinity });
   });
+}
+
+// Petals near the mouse drift away from it, then float back. The inner <g> moves, so the floating loop carries on.
+function petalPush(boxes) {
+  const fields = boxes.map(box => ({
+    box, svg: box.firstElementChild,
+    petals: $$(':scope > svg > g > g', box).map((el, i) => {
+      const [x, y, w, h] = PETALS[i];
+      el.style.transformOrigin = `${x + w / 2}px ${y + h / 2}px`;
+      return { el, cx: x + w / 2 - 1000, cy: y + h / 2 - 600, size: Math.max(w, h) / 2, atEdge: x === 0 || x + w >= 2000, x: 0, y: 0, turn: 0 };
+    }),
+  }));
+  let mouse = null, running = false, last = 0;
+  const frame = now => {
+    const ease = 1 - Math.exp(-Math.min(now - last, 50) / 160);
+    last = now;
+    let moving = false;
+    fields.forEach(({ box, svg, petals }) => {
+      const r = svg.getBoundingClientRect();
+      const css = getComputedStyle(svg);
+      const scale = parseFloat(css.width) / 2000;
+      // From the drawing's own directions to the screen's: the petal groups are flipped and turned in the CSS.
+      const m = new DOMMatrix(getComputedStyle(box).transform).multiply(new DOMMatrix(css.transform)).scale(scale);
+      const back = m.inverse();
+      petals.forEach(p => {
+        let x = 0, y = 0, turn = 0;
+        if (mouse && !motionOff) {
+          const dx = r.left + r.width / 2 + m.a * p.cx + m.c * p.cy - mouse.x;
+          const dy = r.top + r.height / 2 + m.b * p.cx + m.d * p.cy - mouse.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const near = Math.max(0, 1 - d / (120 + p.size * scale));
+          const push = 70 * near / d;
+          x = p.atEdge ? 0 : (back.a * dx + back.c * dy) * push; // edge petals are cut off, so they only slide along the edge
+          y = (back.b * dx + back.d * dy) * push;
+          turn = p.atEdge ? 0 : 16 * near * Math.sign(dx);
+        }
+        if (!x && !y && !p.x && !p.y) return;
+        p.x += (x - p.x) * ease;
+        p.y += (y - p.y) * ease;
+        p.turn += (turn - p.turn) * ease;
+        if (!x && !y && Math.hypot(p.x, p.y) < .2) p.x = p.y = p.turn = 0;
+        else moving = true;
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.turn}deg)`;
+      });
+    });
+    running = moving;
+    if (moving) requestAnimationFrame(frame);
+  };
+  const wake = () => {
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; wake(); } });
+  document.documentElement.addEventListener('mouseleave', () => { mouse = null; wake(); });
 }
 
 // Success stories: endless, drifts by itself, can be dragged or swiped.
@@ -99,59 +155,217 @@ function storyRail(rail) {
   });
 }
 
-// Map cards: [name, flag file, profiles, left %, top %]. The extra sets are the cards beside the Figma frame.
+// Map cards: [name, flag file, profiles, left %, top %]. India, UAE and Australia sit where the Figma frame has them.
 const COUNTRIES = [
-  [['India', 'in.png', '12,480', 72.2, 40.5], ['UAE', 'ae.png', '7,410', 60.4, 60], ['Australia', 'au.png', '3,980', 88.8, 79.7]],
-  [['United States', 'us.svg', '9,320', 21, 38], ['Singapore', 'sg.svg', '2,760', 77, 60]],
-  [['United Kingdom', 'gb.svg', '6,750', 46, 14]],
-  [['Canada', 'ca.svg', '4,890', 21, 17], ['Oman', 'om.svg', '1,930', 63, 48]],
-  [['Saudi Arabia', 'sa.svg', '11,260', 58, 46], ['Germany', 'de.svg', '2,340', 52, 22]],
+  ['Canada', 'ca.svg', '4,890', 21, 17],
+  ['United States', 'us.svg', '9,320', 21, 38],
+  ['United Kingdom', 'gb.svg', '6,750', 46, 14],
+  ['Germany', 'de.svg', '2,340', 52, 25],
+  ['Saudi Arabia', 'sa.svg', '11,260', 55, 50],
+  ['UAE', 'ae.png', '7,410', 60.4, 60],
+  ['Oman', 'om.svg', '1,930', 62, 71],
+  ['India', 'in.png', '12,480', 72.2, 40.5],
+  ['Singapore', 'sg.svg', '2,760', 80, 61],
+  ['Australia', 'au.png', '3,980', 88.8, 79.7],
 ];
 function worldCards(map) {
   const list = $('.countries', map);
-  // Keep every card at least 8px inside the screen.
+  list.innerHTML = COUNTRIES.map(([name, flag, count, x, y], i) =>
+    `<li tabindex="0" style="left:${x}%;top:${y}%;animation-delay:${i * .08}s"><span class="slot"><img src="assets/flags/${flag}" alt=""></span><span class="info"><strong>${name}</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>${count} verified profiles</small></span></li>`).join('');
+  // Small screens: flags mark the map and the cards sit in a list below it.
+  $('.slot', map).insertAdjacentHTML('beforeend', COUNTRIES.map(([, flag, , x, y]) =>
+    `<i class="pin" style="left:${x}%;top:${y}%;background-image:url(assets/flags/${flag})"></i>`).join(''));
+  // Measure how wide each flag opens, and how far it must slide left to stay 8px inside the screen.
   const place = () => {
     const room = document.documentElement.clientWidth - 8 - map.getBoundingClientRect().left;
-    $$('li', list).forEach(li => li.style.left = `min(${li.dataset.x}%, ${room - li.offsetWidth}px)`);
+    $$('li', list).forEach(li => {
+      const wide = $('.info', li).scrollWidth;
+      li.style.setProperty('--open', `${wide}px`);
+      li.style.setProperty('--slide', `${Math.min(0, room - li.offsetLeft - 44 - wide)}px`);
+    });
   };
-  const show = set => {
-    list.innerHTML = set.map(([name, flag, count, x, y], i) =>
-      `<li data-x="${x}" style="top:${y}%;animation-delay:${i * .12}s"><span class="slot"><img src="assets/flags/${flag}" alt=""></span><span><strong>${name}</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>${count} verified profiles</small></span></li>`).join('');
-    place();
-  };
-  let n = 0, hover = false, resumeAt = 0;
-  show(COUNTRIES[0]);
+  place();
   addEventListener('resize', place);
   document.fonts.ready.then(place);
-  map.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-  map.addEventListener('pointerleave', () => hover = false);
-  map.addEventListener('touchstart', () => resumeAt = performance.now() + 10000, { passive: true }); // a tap holds the cards
-  if (still) return;
-  setInterval(() => {
-    if (motionOff || hover || document.hidden || performance.now() < resumeAt) return;
-    show(COUNTRIES[n = (n + 1) % COUNTRIES.length]);
-  }, 4500);
 }
 
-// Pause button: appears when reached with the keyboard and stops all moving content.
-function motionButton(button) {
-  if (still) return button.remove();
-  button.addEventListener('click', () => {
-    motionOff = !motionOff;
-    button.textContent = motionOff ? 'Play motion' : 'Pause motion';
-    $$('.petals g').forEach(p => p.getAnimations().forEach(a => motionOff ? a.pause() : a.play()));
+// Footer photos: each row drifts left for ever. A second set follows the first, so the loop has no visible join.
+function photoDrift(rows) {
+  rows.forEach(row => {
+    row.append(...[...row.children].map(photo => photo.cloneNode(true)));
+    // One full set is 8 photos and 8 gaps: 1872 of the row's 1868 units.
+    row.animate({ transform: ['none', `translateX(${-1872 / 1868 * 100}%)`] }, { duration: 75000, iterations: Infinity });
   });
 }
 
-// Mother tongue and city. Only Tamil & Kerala has a match count in the design.
-const MATCHES = { 'Tamil & Kerala': '2,768' };
+// Photo stack in the hero. Desktop: the photo clicked grows into the centre, then drag, arrows or keys slide through the rest.
+// Phones: it works like Instagram Instants, a pile where a tap or a flick throws the top photo away and shows the next.
+const PILE_MIDDLE = .365; // how far down the screen the pile sits
+function photoViewer(thumbs, viewer) {
+  const phone = matchMedia('(max-width: 760px)');
+  const track = $('.viewer-track', viewer), hint = $('.viewer-hint', viewer);
+  const cards = thumbs.map((thumb, n) => {
+    const card = document.createElement('span');
+    card.className = 'slot viewer-card';
+    card.append($('img', thumb).cloneNode());
+    const slide = document.createElement('li');
+    slide.style.zIndex = thumbs.length - n;
+    slide.append(card);
+    track.append(slide);
+    return card;
+  });
+  const last = cards.length - 1;
+  let at = 0, pile = false, drag = null, dragged = false, closing = false;
+
+  const place = (dx = 0, dy = 0) => {
+    track.style.transform = pile ? '' : `translateX(calc(${-at * 100}% + ${dx}px))`;
+    const moved = pile && (dx || dy);
+    cards[at].style.translate = moved ? `${dx}px ${dy}px` : '';
+    cards[at].style.rotate = moved ? `${dx / 20}deg` : '';
+  };
+  const show = i => {
+    if (closing) return;
+    at = Math.max(0, Math.min(last, i));
+    place();
+    cards.forEach((card, n) => { card.parentNode.inert = n !== at; card.dataset.depth = n - at; });
+    thumbs.forEach((thumb, n) => thumb.classList.toggle('out', pile || n === at));
+    $('.viewer-count', viewer).textContent = `${at + 1} / ${cards.length}`;
+    $('.prev', viewer).setAttribute('aria-disabled', at === 0);
+    $('.next', viewer).setAttribute('aria-disabled', at === last);
+    $('span', hint).textContent = at === last ? 'Tap to finish' : 'Tap to go to the next photo in the stack';
+  };
+  // Moves what is open between the stack on the page and its place in the viewer: one photo, or the whole pile.
+  const fly = (back, empty) => {
+    const timing = { duration: still ? 0 : back ? 320 : 480, easing: 'cubic-bezier(.2, .8, .2, 1)', direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' };
+    viewer.animate({ backgroundColor: ['transparent', getComputedStyle(viewer).backgroundColor] }, timing);
+    if (!empty) cards.slice(at, pile ? undefined : at + 1).forEach((card, n) => {
+      const thumb = thumbs[at + n], box = thumb.getBoundingClientRect();
+      const x = box.left + box.width / 2 - viewer.clientWidth / 2;
+      const y = box.top + box.height / 2 - viewer.clientHeight * (pile ? PILE_MIDDLE : .5);
+      card.animate([{ translate: `${x}px ${y}px`, rotate: getComputedStyle(thumb).rotate, scale: thumb.offsetWidth / card.offsetWidth, borderRadius: '31%' }, {}], timing);
+    });
+  };
+  const open = i => {
+    pile = phone.matches;
+    viewer.classList.toggle('pile', pile);
+    hint.classList.remove('seen');
+    track.classList.add('dragging'); // no slide while it opens
+    viewer.showModal();
+    show(pile ? 0 : i);
+    fly(false);
+    track.offsetWidth;
+    track.classList.remove('dragging');
+  };
+  const tidy = () => {
+    closing = false;
+    drag = null;
+    place();
+    [viewer, ...cards].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    thumbs.forEach(thumb => thumb.classList.remove('out'));
+    thumbs[at].focus({ preventScroll: true });
+  };
+  const close = async empty => {
+    if (closing) return;
+    closing = true;
+    fly(true, empty);
+    await new Promise(done => setTimeout(done, still ? 0 : 320)); // a timer, because a held-back animation may never finish
+    viewer.close();
+    tidy();
+  };
+  // Pile only: the top photo leaves up and to the right, or the way it was flicked. After the last one the viewer closes.
+  const toss = (dx = 1, dy = -1) => {
+    if (closing) return;
+    const card = cards[at], far = card.offsetWidth / Math.hypot(dx, dy);
+    card.animate([
+      { translate: card.style.translate || '0px 0px', rotate: card.style.rotate || '0deg', opacity: 1, visibility: 'visible' },
+      { translate: `${dx * far}px ${dy * far}px`, rotate: `${dx < 0 ? -12 : 12}deg`, opacity: 0, visibility: 'visible' },
+    ], { duration: still ? 0 : 260, easing: 'ease-in', fill: 'forwards' });
+    place();
+    hint.classList.add('seen');
+    if (at === last) close(true);
+    else show(at + 1);
+  };
+  const next = () => pile ? toss() : show(at + 1);
+
+  thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => open(i)));
+  $('.prev', viewer).addEventListener('click', () => show(at - 1));
+  $('.next', viewer).addEventListener('click', next);
+  hint.addEventListener('click', next);
+  $('.viewer-close', viewer).addEventListener('click', () => close());
+  viewer.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  viewer.addEventListener('close', () => { if (!viewer.open) tidy(); }); // when the browser itself closes it
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' && !pile) show(at - 1);
+    if (e.key === 'ArrowRight') next();
+  });
+
+  viewer.addEventListener('dragstart', e => e.preventDefault());
+  track.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary || closing) return;
+    drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    dragged = false;
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    drag.dx = e.clientX - drag.x;
+    drag.dy = pile ? e.clientY - drag.y : 0;
+    if (!dragged && Math.hypot(drag.dx, drag.dy) < 8) return;
+    if (!dragged) { dragged = true; track.setPointerCapture(e.pointerId); track.classList.add('dragging'); }
+    const atEnd = !pile && (drag.dx > 0 ? at === 0 : at === last);
+    place(atEnd ? drag.dx / 4 : drag.dx, drag.dy);
+  });
+  const drop = e => {
+    if (!drag || !e.isPrimary) return;
+    const { dx, dy } = drag;
+    drag = null;
+    track.classList.remove('dragging');
+    const far = e.type === 'pointerup' && Math.hypot(dx, dy) > 50;
+    if (pile && far) toss(dx, dy);
+    else show(far ? at - Math.sign(dx) : at);
+  };
+  track.addEventListener('pointerup', drop);
+  track.addEventListener('pointercancel', drop);
+  track.addEventListener('click', e => {
+    if (dragged) return;
+    if (pile) toss();
+    else if (!e.target.closest('.viewer-card')) close();
+  });
+}
+
+// Pause buttons: one appears when reached with the keyboard, one sits in the footer corner. Both stop all moving content.
+function motionButtons(top, corner) {
+  if (still) return [top, corner].forEach(b => b.remove());
+  [top, corner].forEach(button => button.addEventListener('click', () => {
+    motionOff = !motionOff;
+    top.textContent = motionOff ? 'Play motion' : 'Pause motion';
+    corner.setAttribute('aria-label', top.textContent);
+    corner.classList.toggle('paused', motionOff);
+    $$('.petals g, .foot-photos div').forEach(p => p.getAnimations().forEach(a => motionOff ? a.pause() : a.play()));
+  }));
+}
+
+// Mother tongue and city: matching profiles, one row per language and one column per city.
+// SAMPLE FIGURES, except Tamil & Kerala (from the design). Replace with real counts before launch.
+const CITIES = ['Tamil Nadu', 'Kerala', 'Karnataka', 'Chennai', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Delhi', 'Kochi'];
+const MATCHES = {
+  Tamil:     [4860, 2768, 742, 2415, 486, 186, 248, 152, 614],
+  English:   [986, 214, 1042, 612, 784, 386, 572, 518, 126],
+  Malayalam: [1124, 640, 1468, 538, 862, 412, 936, 624, 318],
+  Telugu:    [874, 58, 1386, 462, 914, 5218, 718, 462, 24],
+  Kannada:   [392, 72, 5624, 164, 2873, 543, 687, 259, 28],
+  Hindi:     [436, 96, 968, 287, 643, 1847, 4926, 7385, 52],
+  Marathi:   [118, 31, 524, 72, 268, 498, 5874, 526, 14],
+  Bengali:   [146, 44, 286, 94, 197, 365, 1157, 1628, 19],
+  Gujarati:  [132, 27, 214, 86, 142, 294, 4318, 873, 12],
+  Punjabi:   [84, 18, 148, 53, 96, 238, 1074, 3952, 9],
+};
 function pickers(section) {
   const picked = {};
   const sync = () => {
-    const key = `${picked.language} & ${picked.city}`;
+    const matches = MATCHES[picked.language]?.[CITIES.indexOf(picked.city)];
     const count = document.createElement('b');
-    count.textContent = MATCHES[key] || '';
-    $('.result').replaceChildren(`${key} - `, count, `${MATCHES[key] ? ' v' : 'V'}erified profiles are matching your criteria`);
+    count.textContent = matches?.toLocaleString('en-US') ?? '';
+    $('.result').replaceChildren(`${picked.language} & ${picked.city} - `, count, `${matches === undefined ? 'V' : ' v'}erified profiles are matching your criteria`);
     if (!still) $('.result').animate({ opacity: [.2, 1] }, { duration: 350, easing: 'ease-out' });
   };
   [['language', '#more-language'], ['city', '#more-city']].forEach(([group, id]) => {
@@ -192,12 +406,95 @@ function reveal(blocks) {
   blocks.filter(b => b.getBoundingClientRect().top > innerHeight).forEach(b => { b.classList.add('wait'); watch.observe(b); });
 }
 
+// Step drawings: each image is cut into parts that move into place once, then the plain image takes over.
+// Part: [outline in % of the image (or a box: left, top, right, bottom), move, start ms, index of the part it sits inside].
+const MOVES = {
+  fade: [{ opacity: 0 }, { opacity: 1 }],
+  row: [{ opacity: 0, transform: 'translateX(-3%)' }, { opacity: 1, transform: 'none' }],
+  fromLeft: [{ opacity: 0, transform: 'translateX(-9%)' }, { opacity: 1, transform: 'none' }],
+  fromRight: [{ opacity: 0, transform: 'translateX(9%)' }, { opacity: 1, transform: 'none' }],
+  pop: [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: .6 }, { opacity: 1, transform: 'none' }],
+  tap: [{ opacity: 0, transform: 'translate(14%, 3%)' }, { opacity: 1, transform: 'translateX(2%)', offset: .6 }, { transform: 'translateX(-.8%)', offset: .8 }, { opacity: 1, transform: 'none' }],
+  beat: [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.2)', offset: .25 }, { transform: 'none', offset: .45 }, { transform: 'scale(1.2)', offset: .6 }, { transform: 'none', offset: .75 }, { transform: 'scale(1.12)', offset: .87 }, { opacity: 1, transform: 'none' }],
+};
+const LENGTH = { fade: 700, row: 400, fromLeft: 800, fromRight: 800, pop: 450, tap: 1000, beat: 1500 };
+const DRAWINGS = {
+  'looking-for': { rest: 1300, parts: [
+    [[12, 47, 22.5, 47, 30, 28, 34.5, 14, 53, 18, 53, 26, 57.5, 27, 57.5, 42.5, 56.2, 42.8, 56.2, 45.2, 54, 45.2, 54, 50.4, 56.2, 50.4, 56.2, 52.8, 57.5, 53, 57, 61, 50, 61, 49, 72.5, 32, 70, 31, 66, 14, 71], 'fromLeft', 0], // hand and phone
+    [[36.8, 33, 55.9, 36, 55.4, 42.6, 36.3, 40], 'row', 600, 0],
+    [[36, 42, 50, 43.6, 50, 48.7, 35.8, 47], 'row', 750, 0],
+    [[35.6, 50.5, 51.5, 52.5, 51.5, 57.3, 35.4, 55], 'row', 900, 0],
+    [[54, 45.4, 65, 44.4, 68, 43, 77, 49, 80, 53, 88.5, 56, 88.5, 82, 85, 85, 80, 82, 76, 76, 71, 68, 70.5, 60.5, 63, 60.5, 60.5, 57, 60.5, 50.3, 54, 50.2], 'tap', 900], // pointing hand
+    [[51.7, 42.8, 53.9, 46.6], 'pop', 1650, 0], // tap marks
+    [[56.3, 42.9, 58.6, 45.1], 'pop', 1650],
+    [[56.3, 50.6, 58.6, 52.7], 'pop', 1650],
+    [[57, 20, 59.8, 34], 'pop', 1800], // star and dot
+    [[60.3, 60.9, 66, 60.9, 66, 69, 63.2, 69.6, 60.3, 66.5], 'beat', 1700], // heart
+  ] },
+  'verified-matches': { rest: 1200, parts: [
+    [[14.5, 22, 46, 77.3], 'fromLeft', 0],
+    [[54, 22, 85.5, 77.3], 'fromRight', 0],
+    [[39.1, 25, 43.7, 31], 'pop', 900, 0], // ticks
+    [[78.6, 25, 83.2, 31], 'pop', 1100, 1],
+    [[47.9, 79.8, 52.1, 85.5], 'beat', 1700],
+  ] },
+  talk: { rest: 1000, parts: [
+    [[0, 60, 7, 58, 11, 57, 24, 25, 27, 25.5, 37.1, 29, 37.1, 35, 36.2, 42, 36.7, 43, 36.7, 47, 35.3, 49, 35.5, 54, 34.2, 56, 34.2, 61, 33, 62, 33, 66, 31, 69.5, 29.5, 71, 13, 79, 8, 83, 0, 89], 'fromLeft', 0],
+    [[100, 60, 93, 58, 89, 57, 76, 25, 73, 25.5, 62.85, 29, 62.85, 35, 63.6, 40, 63.6, 42, 62.7, 42.6, 62.7, 47, 64.4, 49, 64.2, 54, 65.5, 56, 65.5, 61, 66.8, 62, 66.8, 66, 69, 69.5, 70.5, 71, 87, 79, 92, 83, 100, 89], 'fromRight', 0],
+    [[37.2, 35.3, 45.75, 35.3, 45.75, 45.2, 36.85, 45.2, 36.85, 43.9], 'pop', 800], // chat bubbles
+    [[55.2, 35, 62.8, 35, 62.8, 40, 63.4, 41.8, 55.2, 41.8], 'pop', 1200],
+    [[45.75, 42.8, 52.9, 49.8], 'pop', 1600],
+    [[47.2, 26.5, 52.7, 35], 'beat', 1900],
+  ] },
+};
+function stepDrawings(slots) {
+  const outline = s => {
+    if (s.length === 4) s = [s[0], s[1], s[2], s[1], s[2], s[3], s[0], s[3]];
+    return s.reduce((list, n, i) => i % 2 ? list : [...list, `${n}% ${s[i + 1]}%`], []);
+  };
+  // An outline with holes: after each hole the path returns to where it started, so the joins have no width.
+  const cut = (shape, holes) => `polygon(evenodd, ${[...shape, shape[0], ...holes.flatMap(h => [...h, h[0], shape[0]])].join()})`;
+  const play = async (slot, wait) => {
+    const img = $('img', slot);
+    const drawing = DRAWINGS[img.src.match(/([\w-]+)\.webp/)[1]];
+    try { await img.decode(); } catch { return slot.classList.remove('drawing'); }
+    const parts = drawing.parts.map(([shape, move, start, inside]) => ({ shape: outline(shape), move, start, inside }));
+    const layer = (clip, move, start, origin) => {
+      const copy = img.cloneNode();
+      copy.className = 'part';
+      copy.style.clipPath = clip;
+      if (origin) copy.style.transformOrigin = origin;
+      slot.append(copy);
+      return copy.animate(MOVES[move], { duration: LENGTH[move], delay: wait + start, easing: move === 'beat' ? 'ease-in-out' : 'cubic-bezier(.2, .7, .2, 1)', fill: 'both' }).finished;
+    };
+    const holes = i => parts.filter(p => p.inside === i).map(p => p.shape);
+    const done = [layer(cut(outline([0, 0, 100, 100]), holes(undefined)), 'fade', drawing.rest)];
+    parts.forEach((p, i) => {
+      const at = k => { const v = p.shape.map(pt => parseFloat(pt.split(' ')[k])); return (Math.min(...v) + Math.max(...v)) / 2; };
+      done.push(layer(cut(p.shape, holes(i)), p.move, p.start, `${at(0)}% ${at(1)}%`));
+    });
+    await Promise.all(done);
+    slot.classList.remove('drawing');
+    $$('.part', slot).forEach(p => p.remove());
+  };
+  const watch = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
+    watch.unobserve(target);
+    if (motionOff) target.classList.remove('drawing');
+    else play(target, i * 250);
+  }), { threshold: .6 });
+  slots.forEach(slot => { slot.classList.add('drawing'); watch.observe(slot); });
+}
+
 $$('.petals').forEach(drawPetals);
 storyRail($('.rail'));
 worldCards($('.map'));
 pickers($('.tongue'));
-motionButton($('.motion'));
+photoViewer($$('.instant'), $('.viewer'));
+motionButtons($('.motion'), $('.motion-corner'));
 if (!still) {
+  petalPush($$('.petals'));
+  stepDrawings($$('.steps .slot'));
+  photoDrift($$('.foot-photos div'));
   reveal($$('.head, .steps li, .map, .groups fieldset, .letter, .portrait, .facts, .plan, .foot-lead'));
   const seen = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { seen.unobserve(e.target); countUp(e.target); }
