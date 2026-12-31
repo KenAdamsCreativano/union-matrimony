@@ -189,6 +189,137 @@ function worldCards(map) {
   document.fonts.ready.then(place);
 }
 
+// World map leaves: a breeze keeps them floating while the map is in view, and those near the mouse lift higher.
+// The map image stays put; a canvas on top draws the lifted leaves.
+function leafLift(map) {
+  const img = $('.crop-map img', map), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  const REACH = 125; // px around the mouse
+  const data = new DataView(Uint8Array.from(atob(LEAF_OUTLINES), c => c.charCodeAt(0)).buffer);
+  const leaves = Array.from({ length: data.byteLength / 23 }, (_, i) => {
+    const edge = Array.from({ length: 18 }, (_, n) => data.getUint8(i * 23 + 4 + n) / 12);
+    return { x: data.getUint16(i * 23, true) / 16, y: data.getUint16(i * 23 + 2, true) / 16, flower: data.getUint8(i * 23 + 22), edge, size: Math.ceil(Math.max(...edge)) + 7,
+      eager: .35 + .65 * Math.random() ** 1.4, phase: Math.random() * 6.28, axis: Math.random() * 3.14, turn: Math.random() - .5, up: 0, speed: 0, px: 0, py: 0 };
+  });
+  canvas.className = 'leaves';
+  img.after(canvas);
+
+  // Each leaf is cut out once, when first needed, into a strip of three: the leaf, the same leaf in shade, and its soft shadow.
+  const sheet = document.createElement('canvas'), cut = sheet.getContext('2d');
+  sheet.height = 0;
+  let across = 0, down = 0;
+  leaves.forEach(l => {
+    if (across + l.size * 6 > 2048) { across = 0; down += l.size * 2; }
+    l.sx = across; l.sy = down;
+    across += l.size * 6;
+    l.end = down + l.size * 2;
+  });
+  const cutOut = l => {
+    const s = l.size, shape = new Path2D();
+    const at = n => [l.edge[n % 18] * Math.cos(n * Math.PI / 9), l.edge[n % 18] * Math.sin(n * Math.PI / 9)];
+    for (let n = 0; n < 18; n++) {
+      const [x, y] = at(n), [nx, ny] = at(n + 1);
+      if (!n) { const [px, py] = at(17); shape.moveTo((px + x) / 2, (py + y) / 2); }
+      shape.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+    }
+    [0, 1].forEach(shade => {
+      cut.save();
+      cut.translate(l.sx + s + shade * s * 2, l.sy + s);
+      cut.clip(shape);
+      // Under a lifted flower there are leaves, so its shaded part comes from the nearest leaf.
+      const from = shade && l.flower ? leaves.reduce((a, b) => b.flower || b.size < 17 || Math.hypot(b.x - l.x, b.y - l.y) > Math.hypot(a.x - l.x, a.y - l.y) ? a : b, { x: 1e5, y: 1e5 }) : l;
+      const zoom = from === l ? 1 : .55;
+      cut.drawImage(img, from.x - s * zoom, from.y - s * zoom, s * 2 * zoom, s * 2 * zoom, -s, -s, s * 2, s * 2);
+      if (shade) { cut.fillStyle = 'rgb(9 20 4 / .52)'; cut.fillRect(-s, -s, s * 2, s * 2); }
+      cut.restore();
+    });
+    cut.save();
+    cut.translate(l.sx + s * 5 - 9000, l.sy + s); // only the blurred shadow of the shape lands on the sheet
+    cut.shadowColor = '#0a1604'; cut.shadowBlur = 5; cut.shadowOffsetX = 9000;
+    cut.fill(shape);
+    cut.restore();
+    l.ready = true;
+  };
+  const stamp = (l, part) => ctx.drawImage(sheet, l.sx + part * l.size * 2, l.sy, l.size * 2, l.size * 2, -l.size, -l.size, l.size * 2, l.size * 2);
+
+  let mouse = null, running = false, last = 0, breeze = 0; // breeze: when the map came into view, 0 while it is out of view
+  const frame = now => {
+    const box = canvas.getBoundingClientRect(), unit = box.width / 2000; // screen px per image px
+    const wide = Math.round(box.width * Math.min(devicePixelRatio, 2));
+    if (canvas.width !== wide) { canvas.width = wide; canvas.height = Math.round(wide * img.naturalHeight / 2000); }
+    const k = canvas.width / 2000, dt = Math.min(now - last, 34) / 1000, t = now / 1000;
+    const live = mouse && !motionOff, mx = live ? (mouse.x - box.left) / unit : 0, my = live ? (mouse.y - box.top) / unit : 0;
+    const blown = breeze && !motionOff ? (now - breeze) / 1000 : 0;
+    last = now;
+    const lifted = leaves.filter(l => {
+      const dx = l.x - mx, dy = l.y - my, d = live ? Math.hypot(dx, dy) * unit / REACH : 1;
+      let want = d < 1 ? l.eager * (1 - d * d) ** 1.5 : 0;
+      // The breeze reaches the left side first, then passes over in slow waves.
+      if (blown > l.x / 900) want = Math.max(want, l.eager * (.2 + .4 * (.5 + .5 * Math.sin(blown * 1.1 - l.x / 260 - l.y / 700 + l.phase / 8)) ** 2));
+      if (!want && !l.up) return false;
+      // Rises on a soft spring and sinks more slowly, as air would let it.
+      l.speed += ((want - l.up) * (want > l.up ? 34 : 15) - l.speed * (want > l.up ? 8 : 7)) * dt;
+      l.up = Math.max(0, l.up + l.speed * dt);
+      if (d < 1) { const far = Math.hypot(dx, dy) || 1; l.px = dx / far; l.py = dy / far; }
+      if (!want && l.up < .006) { l.up = l.speed = 0; return false; }
+      if (!l.ready) cutOut(l);
+      return true;
+    }).sort((a, b) => a.up - b.up);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lifted.forEach(l => {
+      ctx.setTransform(k, 0, 0, k, l.x * k, l.y * k);
+      ctx.globalAlpha = Math.min(1, l.up * 4);
+      stamp(l, 1);
+    });
+    lifted.forEach(l => {
+      const { up, phase } = l;
+      l.dx = up * (4 * l.px + 2.2 * Math.sin(t * 1.1 + phase));
+      l.dy = up * (4 * l.py - 11 + 2.4 * Math.sin(t * 1.7 + phase * 2));
+      l.lean = up * (.45 + .4 * Math.sin(t * 1.4 + phase * 3)); // tilt out of the page, in radians
+      l.spin = up * (l.turn * .7 + .13 * Math.sin(t * .9 + phase));
+      const grow = k * (1 + .12 * up);
+      ctx.setTransform(grow, 0, 0, grow, (l.x + l.dx + 5 * up) * k, (l.y + l.dy + 17 * up) * k);
+      ctx.rotate(l.spin);
+      ctx.globalAlpha = Math.min(1, up * 5) * (.6 - .25 * up);
+      stamp(l, 2);
+    });
+    lifted.forEach(l => {
+      const grow = k * (1 + .28 * l.up);
+      ctx.setTransform(grow, 0, 0, grow, (l.x + l.dx) * k, (l.y + l.dy) * k);
+      ctx.rotate(l.axis);
+      ctx.scale(Math.cos(l.lean), 1);
+      ctx.rotate(l.spin - l.axis);
+      ctx.globalAlpha = 1;
+      stamp(l, 0);
+      if (l.flower) return;
+      // The lifted leaf catches more light, changing as it tilts.
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, .1 * l.up + .16 * l.lean * Math.sin(t * 1.4 + l.phase * 3));
+      stamp(l, 0);
+      ctx.globalCompositeOperation = 'source-over';
+    });
+    running = !!live || !!blown || lifted.length > 0;
+    if (running) requestAnimationFrame(frame);
+  };
+  const wake = () => {
+    if (running || motionOff || !img.naturalWidth || !(mouse || breeze)) return;
+    if (!sheet.height) { sheet.width = 2048; sheet.height = leaves.at(-1).end; }
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  };
+  img.addEventListener('load', wake);
+  $('.motion').addEventListener('click', wake);
+  new IntersectionObserver(all => { breeze = all.at(-1).isIntersecting ? performance.now() : 0; wake(); }, { threshold: .4 }).observe($('.crop-map', map));
+  map.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    mouse = { x: e.clientX, y: e.clientY };
+    wake();
+  });
+  map.addEventListener('pointerleave', () => { mouse = null; });
+}
+
 // Footer photos: the first row drifts right and the second left, for ever. A second set follows the first, so the loop has no visible join.
 function photoDrift(rows) {
   rows.forEach((row, i) => {
@@ -489,8 +620,10 @@ worldCards($('.map'));
 pickers($('.tongue'));
 photoViewer($$('.instant'), $('.viewer'));
 motionButton($('.motion'));
+new IntersectionObserver(all => $('.instants').classList.toggle('tucked', all.at(-1).isIntersecting), { rootMargin: '99999px 0px 0px' }).observe($('.plans')); // the margin keeps it tucked below the bars too
 if (!still) {
   petalPush($$('.petals'));
+  leafLift($('.map'));
   stepDrawings($$('.steps .slot'));
   photoDrift($$('.foot-photos div'));
   reveal($$('.head, .steps li, .map, .groups fieldset, .letter, .portrait, .facts, .plan, .foot-lead'));

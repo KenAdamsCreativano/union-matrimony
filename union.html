@@ -25,6 +25,7 @@
     // If an image fails to load, show a soft colour in its place.
     addEventListener('error', e => e.target.tagName === 'IMG' && e.target.closest('.slot, .logo')?.classList.add('missing'), true);
   </script>
+  <script src="js/leaves.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -36,6 +37,7 @@
       <symbol id="i-family" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="3.4" r="1.7"/><circle cx="11.4" cy="3.4" r="1.7"/><path d="M1.4 9.6 4.6 7 8 9.6 11.4 7l3.2 2.6M2.6 14l2-3.4 2 3.4M9.4 14l2-3.4 2 3.4"/></g></symbol>
       <symbol id="i-heart" viewBox="0 0 16 16"><path fill="currentColor" d="M8 14.2C2.6 10.4 1 7.8 1 5.4a3.6 3.6 0 0 1 7-1.2 3.6 3.6 0 0 1 7 1.2c0 2.4-1.6 5-7 8.8Z"/></symbol>
       <symbol id="i-chev" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m3.5 6 4.5 4.5L12.5 6"/></symbol>
+      <symbol id="i-out" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 3H4.6A1.8 1.8 0 0 0 2.8 4.8v6.6a1.8 1.8 0 0 0 1.8 1.8h6.6a1.8 1.8 0 0 0 1.8-1.8V9.5M9.5 2.6h3.9v3.9M13.2 2.8 7.4 8.6"/></symbol>
       <symbol id="i-right" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
     </defs>
   </svg>
@@ -158,27 +160,32 @@
     </section>
 
     <section class="plans" aria-label="Union Matrimony services">
-      <article class="plan"><span class="slot crop-royal"><img src="assets/plans/royal.webp" alt="" loading="lazy"></span><div><h3>Royal Union<br>Matrimony</h3><p>For families seeking trusted,<br>premium matches.</p><a class="explore" href="https://royal.unionmatrimony.com/" aria-label="Explore Royal Union Matrimony">Explore <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div></article>
-      <article class="plan"><span class="slot crop-elite"><img src="assets/plans/elite.webp" alt="" loading="lazy"></span><div><h3>Elite Union<br>Matrimony</h3><p>Professionals, achievers and<br>like-minded partners.</p><a class="explore" href="#" aria-label="Explore Elite Union Matrimony">Explore <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div></article>
-      <article class="plan"><span class="slot crop-nri"><img src="assets/plans/nri.webp" alt="" loading="lazy"></span><div><h3>NRI Union<br>Matrimony</h3><p>Connecting hearts<br>across borders.</p><a class="explore" href="https://nri.unionmatrimony.com/" aria-label="Explore NRI Union Matrimony">Explore <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div></article>
+      <a class="plan" href="https://royal.unionmatrimony.com/">Royal Union Matrimony<span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></span></a>
+      <a class="plan" href="#">Elite Union Matrimony<span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></span></a>
+      <a class="plan" href="https://nri.unionmatrimony.com/">NRI Union Matrimony<span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></span></a>
     </section>
   </main>
 
   <footer>
-    <div class="foot-photos" aria-hidden="true">
-      <div><span class="slot"><img src="assets/footer/holding-hands.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/petal-shower.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/red-veil.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/window.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/garden-dance.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/on-the-grass.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/temple.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/garlands.webp" alt="" loading="lazy"></span></div>
-      <div><span class="slot"><img src="assets/footer/fountain.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/rings.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/marigolds.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/church.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/forest-steps.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/henna.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/petal-dance.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/close-up.webp" alt="" loading="lazy"></span></div>
+    <div class="foot-top"><span class="logo big"><img src="assets/logo.png" alt="Union Matrimony"><span class="logo-text" aria-hidden="true"><b>U</b><span><i>UNION</i>MATRIMONY</span></span></span><div class="foot-contact"><a href="mailto:hello@unionmatrimony.com">hello@unionmatrimony.com</a><a href="tel:+971527481770">+971 52 748 1770</a></div></div>
+    <div class="foot-lead"><h2>Where Meaningful <span class="grad">Connections Begin</span></h2><p>Helping singles find their perfect match and build a future together.</p></div>
+    <div class="foot-links">
+      <nav aria-label="More"><h3>More</h3><ul><li><a href="https://royal.unionmatrimony.com/">Royal UNION Matrimony</a></li><li><a href="https://nri.unionmatrimony.com/">NRI UNION Matrimony</a></li><li><a href="https://unionmatrimony.com/">UNION Matrimony</a></li></ul></nav>
+      <nav aria-label="Company"><h3>Company</h3><ul><li><a href="https://unionmatrimony.com/about">About</a></li><li><a href="https://unionmatrimony.com/signin">Partner Search</a></li></ul></nav>
+      <nav aria-label="Support"><h3>Support</h3><ul><li><a href="https://unionmatrimony.com/policies/terms">Legal</a></li><li><a href="https://unionmatrimony.com/policies/privacy">Privacy Policy</a></li><li><a href="https://unionmatrimony.com/policies/terms">Terms &amp; Conditions</a></li><li><a href="https://unionmatrimony.com/refund">Cancellation &amp; Refund</a></li><li><a href="https://unionmatrimony.com/contact">Contact Us</a></li><li><a href="https://unionmatrimony.com/privacy">Privacy Settings</a></li></ul></nav>
     </div>
-    <div class="foot-panel">
-      <div class="foot-top"><span class="logo big"><img src="assets/logo.png" alt="Union Matrimony"><span class="logo-text" aria-hidden="true"><b>U</b><span><i>UNION</i>MATRIMONY</span></span></span><div class="foot-contact"><a href="mailto:hello@unionmatrimony.com">hello@unionmatrimony.com</a><a href="tel:+971527481770">+971 52 748 1770</a></div></div>
-      <div class="foot-lead"><h2>Where Meaningful <span class="grad">Connections Begin</span></h2><p>Helping singles find their perfect match<br>and build a future together.</p></div>
-      <ul class="offices">
-        <li><address>A2 - B2 Sai Gardens, Plot #776,<br>Door #11, Munusamy Road,<br>K.K.Nagar, Chennai 600078</address><h3>Chennai</h3></li>
-        <li><address>No. 31, Primrose Road,<br>Craig Park Layout, Ashok Nagar,<br>Bengaluru, Karnataka 560025</address><h3>Bengaluru</h3></li>
-        <li><address>902, Al Ameri towers,<br>UNION on Sheik<br>Zayed road</address><h3>Dubai</h3></li>
-        <li><address>1 McElwain Terrace, Newbridge,<br>County Kildare,<br>W12 C434</address><h3>Kildare</h3></li>
+    <ul class="offices">
+      <li><address>A2 - B2 Sai Gardens, Plot #776,<br>Door #11, Munusamy Road,<br>K.K.Nagar, Chennai 600078</address><h3>Chennai</h3></li>
+      <li><address>No. 31, Primrose Road,<br>Craig Park Layout, Ashok Nagar,<br>Bengaluru, Karnataka 560025</address><h3>Bengaluru</h3></li>
+      <li><address>902, Al Ameri towers,<br>UNION on Sheik<br>Zayed road</address><h3>Dubai</h3></li>
+      <li><address>1 McElwain Terrace, Newbridge,<br>County Kildare,<br>W12 C434</address><h3>Kildare</h3></li>
     </ul>
-      <svg class="copyright" viewBox="0 0 696 348" role="img" aria-label="© 2026 Union Matrimony. All rights reserved."><path id="foot-curve" fill="none" d="M13 0A335 335 0 0 0 683 0"/><text text-anchor="middle"><textPath href="#foot-curve" startOffset="50%">© 2026 Union Matrimony. All rights reserved.</textPath></text></svg>
+    <div class="foot-arch">
+      <div class="foot-photos" aria-hidden="true">
+        <div><span class="slot"><img src="assets/footer/holding-hands.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/petal-shower.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/red-veil.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/window.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/garden-dance.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/on-the-grass.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/temple.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/garlands.webp" alt="" loading="lazy"></span></div>
+        <div><span class="slot"><img src="assets/footer/fountain.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/rings.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/marigolds.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/church.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/forest-steps.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/henna.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/petal-dance.webp" alt="" loading="lazy"></span><span class="slot"><img src="assets/footer/close-up.webp" alt="" loading="lazy"></span></div>
+      </div>
+      <svg class="copyright" viewBox="0 0 615 736" role="img" aria-label="© 2026 Union Matrimony. All rights reserved."><path id="foot-curve" fill="none" d="M-13.5 391A321 321 0 0 0 628.5 391"/><text text-anchor="middle"><textPath href="#foot-curve" startOffset="50%">© 2026 Union Matrimony. All rights reserved.</textPath></text></svg>
     </div>
   </footer>
 
