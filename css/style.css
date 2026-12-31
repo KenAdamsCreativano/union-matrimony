@@ -270,12 +270,6 @@ footer { --u: max(1px, 100vw / 1440); position: relative; height: calc(834 * var
 .offices h3 { margin-top: 12px; font-size: 16px; line-height: 20px; }
 .copyright { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
 .copyright text { font-size: 12px; letter-spacing: 0; }
-.motion-corner { position: absolute; left: 16px; bottom: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .9); color: #14142b; cursor: pointer; }
-.motion-corner:hover { background: #fff; }
-.motion-corner:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
-.motion-corner svg { width: 16px; height: 16px; fill: currentcolor; }
-.motion-corner .play, .motion-corner.paused .bars { display: none; }
-.motion-corner.paused .play { display: block; }
 
 /* Interactions */
 .topbar nav a, .foot-contact a { padding-bottom: 2px; background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat; transition: color .2s, background-size .3s; }

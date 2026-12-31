@@ -189,12 +189,12 @@ function worldCards(map) {
   document.fonts.ready.then(place);
 }
 
-// Footer photos: each row drifts left for ever. A second set follows the first, so the loop has no visible join.
+// Footer photos: the first row drifts right and the second left, for ever. A second set follows the first, so the loop has no visible join.
 function photoDrift(rows) {
-  rows.forEach(row => {
+  rows.forEach((row, i) => {
     row.append(...[...row.children].map(photo => photo.cloneNode(true)));
     // One full set is 8 photos and 8 gaps: 1872 of the row's 1868 units.
-    row.animate({ transform: ['none', `translateX(${-1872 / 1868 * 100}%)`] }, { duration: 75000, iterations: Infinity });
+    row.animate({ transform: ['none', `translateX(${-1872 / 1868 * 100}%)`] }, { duration: 75000, iterations: Infinity, direction: i ? 'normal' : 'reverse' });
   });
 }
 
@@ -332,16 +332,14 @@ function photoViewer(thumbs, viewer) {
   });
 }
 
-// Pause buttons: one appears when reached with the keyboard, one sits in the footer corner. Both stop all moving content.
-function motionButtons(top, corner) {
-  if (still) return [top, corner].forEach(b => b.remove());
-  [top, corner].forEach(button => button.addEventListener('click', () => {
+// Pause button: appears when reached with the keyboard and stops all moving content.
+function motionButton(button) {
+  if (still) return button.remove();
+  button.addEventListener('click', () => {
     motionOff = !motionOff;
-    top.textContent = motionOff ? 'Play motion' : 'Pause motion';
-    corner.setAttribute('aria-label', top.textContent);
-    corner.classList.toggle('paused', motionOff);
+    button.textContent = motionOff ? 'Play motion' : 'Pause motion';
     $$('.petals g, .foot-photos div').forEach(p => p.getAnimations().forEach(a => motionOff ? a.pause() : a.play()));
-  }));
+  });
 }
 
 // Mother tongue and city: matching profiles, one row per language and one column per city.
@@ -490,7 +488,7 @@ storyRail($('.rail'));
 worldCards($('.map'));
 pickers($('.tongue'));
 photoViewer($$('.instant'), $('.viewer'));
-motionButtons($('.motion'), $('.motion-corner'));
+motionButton($('.motion'));
 if (!still) {
   petalPush($$('.petals'));
   stepDrawings($$('.steps .slot'));
