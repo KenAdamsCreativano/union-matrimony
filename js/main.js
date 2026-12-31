@@ -253,11 +253,11 @@ function leafLift(map) {
     const lifted = leaves.filter(l => {
       const dx = l.x - mx, dy = l.y - my, d = live ? Math.hypot(dx, dy) * unit / REACH : 1;
       let want = d < 1 ? l.eager * (1 - d * d) ** 1.5 : 0;
-      // The breeze reaches the left side first, then passes over in slow waves.
-      if (blown > l.x / 900) want = Math.max(want, l.eager * (.2 + .4 * (.5 + .5 * Math.sin(blown * 1.1 - l.x / 260 - l.y / 700 + l.phase / 8)) ** 2));
+      // The breeze reaches the left side first, then passes over in waves.
+      if (blown > l.x / 3300) want = Math.max(want, l.eager * (.2 + .4 * (.5 + .5 * Math.sin(blown * 2.2 - l.x / 260 - l.y / 700 + l.phase / 8)) ** 2));
       if (!want && !l.up) return false;
       // Rises on a soft spring and sinks more slowly, as air would let it.
-      l.speed += ((want - l.up) * (want > l.up ? 34 : 15) - l.speed * (want > l.up ? 8 : 7)) * dt;
+      l.speed += ((want - l.up) * (want > l.up ? 90 : 15) - l.speed * (want > l.up ? 13 : 7)) * dt;
       l.up = Math.max(0, l.up + l.speed * dt);
       if (d < 1) { const far = Math.hypot(dx, dy) || 1; l.px = dx / far; l.py = dy / far; }
       if (!want && l.up < .006) { l.up = l.speed = 0; return false; }
@@ -311,7 +311,7 @@ function leafLift(map) {
   };
   img.addEventListener('load', wake);
   $('.motion').addEventListener('click', wake);
-  new IntersectionObserver(all => { breeze = all.at(-1).isIntersecting ? performance.now() : 0; wake(); }, { threshold: .4 }).observe($('.crop-map', map));
+  new IntersectionObserver(all => { breeze = all.at(-1).isIntersecting ? performance.now() : 0; wake(); }, { threshold: .2 }).observe($('.crop-map', map));
   map.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     mouse = { x: e.clientX, y: e.clientY };
