@@ -152,6 +152,7 @@ function pickers(section) {
     const count = document.createElement('b');
     count.textContent = MATCHES[key] || '';
     $('.result').replaceChildren(`${key} - `, count, `${MATCHES[key] ? ' v' : 'V'}erified profiles are matching your criteria`);
+    if (!still) $('.result').animate({ opacity: [.2, 1] }, { duration: 350, easing: 'ease-out' });
   };
   [['language', '#more-language'], ['city', '#more-city']].forEach(([group, id]) => {
     const radios = $$(`input[name=${group}]`, section);
@@ -179,12 +180,25 @@ function countUp(el) {
   });
 }
 
+// Blocks below the first screen fade up once as they scroll into view; ones side by side follow each other.
+function reveal(blocks) {
+  const watch = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
+    watch.unobserve(target);
+    target.classList.remove('wait');
+    if (motionOff) return;
+    target.animate({ opacity: [0, 1], transform: ['translateY(16px)', 'none'] },
+      { duration: 700, delay: i * 90, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+  }), { threshold: .15 });
+  blocks.filter(b => b.getBoundingClientRect().top > innerHeight).forEach(b => { b.classList.add('wait'); watch.observe(b); });
+}
+
 $$('.petals').forEach(drawPetals);
 storyRail($('.rail'));
 worldCards($('.map'));
 pickers($('.tongue'));
 motionButton($('.motion'));
 if (!still) {
+  reveal($$('.head, .steps li, .map, .groups fieldset, .letter, .portrait, .facts, .plan, .foot-lead'));
   const seen = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { seen.unobserve(e.target); countUp(e.target); }
   }), { threshold: .6 });

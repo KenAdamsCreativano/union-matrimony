@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Union Matrimony | Meaningful Matches, Beautiful Beginnings</title>
+  <meta name="description" content="Somewhere, someone is hoping to meet you too. You choose who, your family is with you, and we help with the first hello.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Union Matrimony">
+  <meta property="og:title" content="Meaningful Matches, Beautiful Beginnings">
+  <meta property="og:description" content="Somewhere, someone is hoping to meet you too. You choose who, your family is with you, and we help with the first hello.">
+  <!-- Must be a full web address: change it if the page goes live on another domain -->
+  <meta property="og:image" content="https://unionmatrimony.com/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // If an image fails to load, show a soft colour in its place.
+    addEventListener('error', e => e.target.tagName === 'IMG' && e.target.closest('.slot, .logo')?.classList.add('missing'), true);
+  </script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <button class="motion" type="button">Pause motion</button>
+  <svg class="sr" aria-hidden="true">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.6"/><path d="m5.2 8.2 2 2 3.7-4"/></g></symbol>
+      <symbol id="i-lock" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="6.4" width="11.6" height="8" rx="1.6"/><path d="M5 6.4V4.3a3 3 0 0 1 6 0v2.1M8 9.4v2"/></g></symbol>
+      <symbol id="i-family" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="3.4" r="1.7"/><circle cx="11.4" cy="3.4" r="1.7"/><path d="M1.4 9.6 4.6 7 8 9.6 11.4 7l3.2 2.6M2.6 14l2-3.4 2 3.4M9.4 14l2-3.4 2 3.4"/></g></symbol>
+      <symbol id="i-heart" viewBox="0 0 16 16"><path fill="currentColor" d="M8 14.2C2.6 10.4 1 7.8 1 5.4a3.6 3.6 0 0 1 7-1.2 3.6 3.6 0 0 1 7 1.2c0 2.4-1.6 5-7 8.8Z"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m3.5 6 4.5 4.5L12.5 6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="hero">
+    <span class="slot hero-photo"><picture><source media="(max-width: 760px)" srcset="assets/hero-mobile.webp"><img src="assets/hero.webp" alt="" fetchpriority="high"></picture></span>
+    <div class="hero-panel">
+      <div class="topbar">
+        <a href="#" aria-label="Union Matrimony home"><span class="logo"><img src="assets/logo.png" alt="Union Matrimony"><span class="logo-text" aria-hidden="true"><b>U</b><span><i>UNION</i>MATRIMONY</span></span></span></a>
+        <nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#stories">Success stories</a><a href="#about">About</a></nav>
+      </div>
+      <div class="hero-copy">
+        <ul class="badges">
+          <li><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>Verified ID</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Privacy First</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-family"/></svg>Family Welcome</li>
+        </ul>
+        <h1>Meaningful Matches <span class="grad">Beautiful Beginnings</span></h1>
+        <p>Somewhere, someone is hoping to meet you too. You choose who, your family is with you, and we help with the first hello.</p>
+        <form class="journey" action="https://unionmatrimony.com/register">
+          <label class="sr" for="looking-1">Who are you looking for?</label>
+          <span class="select"><select id="looking-1" required><option value="" selected disabled>Looking for?</option><option>My Self</option><option>My Son</option><option>My Daughter</option><option>My Brother</option><option>My Sister</option><option>My Relative</option><option>My Friend</option><option>My Parent</option></select><svg class="i i-chev" aria-hidden="true"><use href="#i-chev"/></svg></span>
+          <button class="btn" type="submit">Begin Journey</button>
+        </form>
+      </div>
+      <div class="person">
+        <span class="slot avatar"><img src="assets/pallavi.webp" alt="Pallavi Vinothkumar"></span>
+        <strong>Pallavi Vinothkumar</strong><small>Founding Member &amp; Vice President</small>
+      </div>
+    </div>
+    <span class="slot hero-petal"><img src="assets/hero-petal.webp" alt=""></span>
+    <span class="slot hero-petal front"><img src="assets/hero-petal-front.jpg" alt=""></span>
+  </header>
+
+  <main>
+    <section class="stories" id="stories" aria-labelledby="stories-h">
+      <div class="petals" aria-hidden="true"></div>
+      <div class="petals flip" aria-hidden="true"></div>
+      <div class="head"><h2 id="stories-h">Shared Journeys, <span class="grad">Real Stories</span></h2><p>Celebrate the connections that grow into companionship, shared dreams and a lifetime together.</p></div>
+      <div class="rail" tabindex="0" role="region" aria-label="Success stories, scrollable">
+        <ul class="track">
+          <li class="story"><span class="slot crop-joel"><img src="assets/stories/joel-sara.jpg" alt="" loading="lazy"></span>
+            <div class="story-text"><h3>Joel &amp; Sara</h3><p class="route">Delhi <svg class="i i-heart" aria-hidden="true"><use href="#i-heart"/></svg> Dubai</p><p class="quote">“We met first. We knew next.”</p></div></li>
+          <li class="story"><span class="slot crop-harpreet"><img src="assets/stories/harpreet-simran.webp" alt="" loading="lazy"></span>
+            <div class="story-text"><h3>Harpreet &amp; Simran</h3><p class="route">Ludhiana <svg class="i i-heart" aria-hidden="true"><use href="#i-heart"/></svg> Toronto</p><p class="quote">“One call. Then no doubt.”</p></div></li>
+          <li class="story"><span class="slot crop-rajavel"><img src="assets/stories/rajavel-nivetha.webp" alt="" loading="lazy"></span>
+            <div class="story-text"><h3>Rajavel &amp; Nivet&zwnj;ha</h3><p class="route">Salem <svg class="i i-heart" aria-hidden="true"><use href="#i-heart"/></svg> Salem</p><p class="quote">“Same values. Same home.”</p></div></li>
+          <li class="story"><span class="slot shaded"><img src="assets/stories/harikaran-anusree.jpg" alt="" loading="lazy"></span>
+            <div class="story-text"><h3>Harikaran &amp; Anusree</h3><p class="route">Tirchy <svg class="i i-heart" aria-hidden="true"><use href="#i-heart"/></svg> Kerala</p><p class="quote">“She laughed at my worst joke.”</p></div></li>
+          <li class="story"><span class="slot shaded"><img src="assets/stories/nithish-nikitha.jpg" alt="" loading="lazy"></span>
+            <div class="story-text"><h3>Nit&zwnj;hish &amp; Nikit&zwnj;ha</h3><p class="route">Hyderabad <svg class="i i-heart" aria-hidden="true"><use href="#i-heart"/></svg> Singapore</p><p class="quote">“Distance was easy. Trust was first.”</p></div></li>
+          <li class="story"><span class="slot crop-anik"><img src="assets/stories/anik-priya.jpg" alt="" loading="lazy"></span>
+            <div class="story-text"><h3>Anik &amp; Priya</h3><p class="route">Chennai <svg class="i i-heart" aria-hidden="true"><use href="#i-heart"/></svg> Bengaluru</p><p class="quote">“Our families met first.”</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="steps" id="how-it-works" aria-labelledby="steps-h">
+      <div class="head"><h2 id="steps-h">Begin <span class="grad">in minutes</span></h2><p>No long forms. No pressure.</p></div>
+      <ol>
+        <li><span class="slot crop-looking"><img src="assets/steps/looking-for.webp" alt="" loading="lazy"></span><h3>Tell us who you are looking for</h3><p>For yourself, your child, or<br>someone you love.</p></li>
+        <li><span class="slot crop-verified"><img src="assets/steps/verified-matches.webp" alt="" loading="lazy"></span><h3>See verified matches</h3><p>Profiles checked for ID,<br>family, and intent.</p></li>
+        <li><span class="slot crop-talk"><img src="assets/steps/talk.webp" alt="" loading="lazy"></span><h3>Talk when ready</h3><p>Chat privately. Involve<br>family when you wish.</p></li>
+      </ol>
+    </section>
+
+    <section class="world" aria-labelledby="world-h">
+      <div class="petals" aria-hidden="true"></div>
+      <div class="petals mirror" aria-hidden="true"></div>
+      <div class="head"><h2 id="world-h"><span class="grad">Explore</span> By Country &amp; Global Diaspora</h2><p>Connecting qualified singles across international borders &amp; overseas communities</p></div>
+      <div class="map"><span class="slot crop-map"><img src="assets/world-map.webp" alt="World map made of leaves and flowers" loading="lazy"></span><ul class="countries"></ul></div>
+    </section>
+
+    <section class="tongue" aria-labelledby="tongue-h">
+      <div class="head"><h2 id="tongue-h"><span class="grad">Explore</span> by Mother Tongue &amp; City</h2><p>Select your cultural background and location to discover verified matches</p></div>
+      <div class="groups">
+        <fieldset><legend class="sr">Mother tongue</legend>
+          <div class="picks">
+            <label class="pick"><input type="radio" name="language" value="Tamil" checked><span class="disc"><span class="glyph">அ</span></span><strong>Tamil</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>9,320 verified profiles</small></label>
+            <label class="pick"><input type="radio" name="language" value="English"><span class="disc"><span class="glyph">A</span></span><strong>English</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>3,980 verified profiles</small></label>
+            <label class="pick"><input type="radio" name="language" value="Malayalam"><span class="disc"><span class="glyph">അ</span></span><strong>Malayalam</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>12,480 verified profiles</small></label>
+          </div><span class="select more"><select id="more-language" aria-label="More languages"><option value="">More languages</option><option>Telugu</option><option>Kannada</option><option>Hindi</option><option>Marathi</option><option>Bengali</option><option>Gujarati</option><option>Punjabi</option></select><svg class="i i-chev" aria-hidden="true"><use href="#i-chev"/></svg></span>
+        </fieldset>
+        <fieldset><legend class="sr">City</legend>
+          <div class="picks">
+            <label class="pick"><input type="radio" name="city" value="Tamil Nadu"><span class="disc"><span class="slot crop-tn"><img src="assets/cities/tamil-nadu.webp" alt="" loading="lazy"></span></span><strong>Tamil Nadu</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>9,320 verified profiles</small></label>
+            <label class="pick"><input type="radio" name="city" value="Kerala" checked><span class="disc"><span class="slot crop-kerala"><img src="assets/cities/kerala.webp" alt="" loading="lazy"></span></span><strong>Kerala</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>3,980 verified profiles</small></label>
+            <label class="pick"><input type="radio" name="city" value="Karnataka"><span class="disc"><span class="slot crop-karnataka"><img src="assets/cities/karnataka.webp" alt="" loading="lazy"></span></span><strong>Karnataka</strong><small><svg class="i i-check" aria-hidden="true"><use href="#i-check"/></svg>12,480 verified profiles</small></label>
+          </div><span class="select more"><select id="more-city" aria-label="More cities"><option value="">More cities</option><option>Chennai</option><option>Bengaluru</option><option>Hyderabad</option><option>Mumbai</option><option>Delhi</option><option>Kochi</option></select><svg class="i i-chev" aria-hidden="true"><use href="#i-chev"/></svg></span>
+        </fieldset>
+      </div>
+      <p class="result" aria-live="polite">Tamil &amp; Kerala - <b>2,768</b> verified profiles are matching your criteria</p>
+      <form class="journey" action="https://unionmatrimony.com/register">
+        <label class="sr" for="looking-2">Who are you looking for?</label>
+        <span class="select"><select id="looking-2" required><option value="" selected disabled>Looking for?</option><option>My Self</option><option>My Son</option><option>My Daughter</option><option>My Brother</option><option>My Sister</option><option>My Relative</option><option>My Friend</option><option>My Parent</option></select><svg class="i i-chev" aria-hidden="true"><use href="#i-chev"/></svg></span>
+        <button class="btn" type="submit">Begin Journey</button>
+      </form>
+    </section>
+
+    <section class="founder" id="about" aria-labelledby="founder-h">
+      <div class="letter">
+        <h2 id="founder-h">Our Founder &amp; CEO</h2>
+        <p>The purpose and values behind a more inclusive Union.</p>
+        <p>Dear members &amp; families,</p>
+        <p>Finding a life partner should feel personal, respectful and hopeful. We built Union to welcome people of every religion, culture and background. Your story is yours to tell, and your choices should guide every introduction—from shared interests and life goals to the values that matter most to you.</p>
+        <p>From personality reels to family-supported profiles and flexible partner preferences, Union helps you get to know the person beyond the profile—with care, clarity and mutual respect.</p>
+      </div>
+      <span class="slot portrait crop-founder"><img src="assets/founder.webp" alt="Founder and CEO of Union Matrimony" loading="lazy"></span>
+      <div class="facts">
+        <blockquote>“Everyone deserves a place to find a meaningful, lasting connection.”</blockquote>
+        <dl>
+          <div><dt>Connections<br>&amp; Inquiries</dt><dd class="grad"><span data-count="100" data-suffix="">100</span><span class="curl">K</span></dd></div>
+          <div><dt>ID &amp; Profile<br>Verified</dt><dd class="grad" data-count="100" data-suffix="%">100%</dd></div>
+          <div><dt>New<br>Beginnings</dt><dd class="grad" data-count="4200" data-suffix="+">4,200+</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="plans" aria-label="Union Matrimony services">
+      <article class="plan"><span class="slot crop-royal"><img src="assets/plans/royal.webp" alt="" loading="lazy"></span><div><h3>Royal Union<br>Matrimony</h3><p>For families seeking trusted,<br>premium matches.</p><a class="explore" href="https://royal.unionmatrimony.com/" aria-label="Explore Royal Union Matrimony">Explore <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div></article>
+      <article class="plan"><span class="slot crop-elite"><img src="assets/plans/elite.webp" alt="" loading="lazy"></span><div><h3>Elite Union<br>Matrimony</h3><p>Professionals, achievers and<br>like-minded partners.</p><a class="explore" href="#" aria-label="Explore Elite Union Matrimony">Explore <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div></article>
+      <article class="plan"><span class="slot crop-nri"><img src="assets/plans/nri.webp" alt="" loading="lazy"></span><div><h3>NRI Union<br>Matrimony</h3><p>Connecting hearts<br>across borders.</p><a class="explore" href="https://nri.unionmatrimony.com/" aria-label="Explore NRI Union Matrimony">Explore <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div></article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-top">
+      <div class="foot-lead"><h2>Where Meaningful Connections Begin.</h2><p>Helping singles find their perfect match<br>and build a future together.</p></div>
+      <div class="foot-links">
+        <nav aria-label="Company"><h3>Company</h3><ul><li><a href="https://unionmatrimony.com/about">About</a></li><li><a href="https://unionmatrimony.com/signin">Partner Search</a></li></ul></nav>
+        <nav aria-label="More"><h3>More</h3><ul><li><a href="https://royal.unionmatrimony.com/">Royal UNION Matrimony</a></li><li><a href="https://nri.unionmatrimony.com/">NRI UNION Matrimony</a></li><li><a href="https://unionmatrimony.com/">UNION Matrimony</a></li></ul></nav>
+        <nav aria-label="Support"><h3>Support</h3><ul><li><a href="https://unionmatrimony.com/policies/terms">Legal</a></li><li><a href="https://unionmatrimony.com/policies/privacy">Privacy Policy</a></li><li><a href="https://unionmatrimony.com/policies/terms">Terms &amp; Conditions</a></li><li><a href="https://unionmatrimony.com/refund">Cancellation &amp; Refund</a></li><li><a href="https://unionmatrimony.com/contact">Contact Us</a></li><li><a href="https://unionmatrimony.com/privacy">Privacy Settings</a></li></ul></nav>
+      </div>
+      <div class="foot-contact"><span class="logo big"><img src="assets/logo.png" alt="Union Matrimony"><span class="logo-text" aria-hidden="true"><b>U</b><span><i>UNION</i>MATRIMONY</span></span></span><a href="mailto:hello@unionmatrimony.com">hello@unionmatrimony.com</a><a href="tel:+971527481770">+971 52 748 1770</a></div>
+    </div>
+    <ul class="offices">
+        <li><address>A2 - B2 Sai Gardens, Plot #776,<br>Door #11, Munusamy Road,<br>K.K.Nagar, Chennai 600078</address><h3>Chennai</h3></li>
+        <li><address>No. 31, Primrose Road,<br>Craig Park Layout, Ashok Nagar,<br>Bengaluru, Karnataka 560025</address><h3>Bengaluru</h3></li>
+        <li><address>902, Al Ameri towers,<br>UNION on Sheik<br>Zayed road</address><h3>Dubai</h3></li>
+        <li><address>1 McElwain Terrace, Newbridge,<br>County Kildare,<br>W12 C434</address><h3>Kildare</h3></li>
+    </ul>
+    <p class="copyright">© 2026 Union Matrimony. All rights reserved. Meaningful connections, built on shared values.</p>
+  </footer>
+</body>
+</html>
