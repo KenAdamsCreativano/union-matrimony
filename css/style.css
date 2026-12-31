@@ -81,10 +81,10 @@ h1 .grad { display: block; padding-bottom: 12px; }
 .instant:nth-child(2) { right: calc(-53 * var(--s)); top: calc(23 * var(--s)); z-index: 2; rotate: -8deg; }
 .instant:nth-child(3) { right: calc(-86 * var(--s)); top: 0; z-index: 1; rotate: -3deg; }
 .instant:is(:hover, :focus-visible) { translate: calc(-8 * var(--s)) calc(-4 * var(--s)); }
-/* From the service bars down the stack moves closer to the edge, so the links stay clear */
-@media (min-width: 760.02px) and (max-width: 1560px) {
+/* From the service bars down only 72px of the stack shows, so it stays inside the 80px side margin */
+@media (min-width: 760.02px) {
   .instants { transition: translate .4s cubic-bezier(.2, .7, .2, 1); }
-  .instants.tucked { translate: calc(50 * var(--s)) 0; }
+  .instants.tucked { translate: calc(122 * var(--s) - 72px) 0; }
 }
 .instant.out { visibility: hidden; } /* it is open in the viewer */
 
@@ -234,6 +234,8 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .letter h2 { margin: 8px 0 3px; }
 .letter p + p { margin-top: 25px; }
 .letter p + p + p { margin-top: 20px; }
+.signed { margin-top: 32px; font-size: 13px; line-height: 20px; letter-spacing: -.03em; }
+.signed strong { display: block; font-size: 20px; line-height: 26px; margin-bottom: 1px; font-weight: 600; color: #1a1a1e; }
 .portrait, .portrait.missing { background: linear-gradient(160deg, #2f0a9c, #d63bc0 65%, #e8407f); }
 .portrait { height: 461px; border-radius: 0 0 204px 204px / 0 0 180px 180px; }
 .facts blockquote { margin: 18px 0 24px; font-size: 16px; line-height: 22px; font-style: italic; }
@@ -243,13 +245,14 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .curl { font-feature-settings: "ss01"; } /* the font's curled K */
 
 /* Services */
-.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 1280px; max-width: calc(100% - 160px); margin: 202px auto 0; }
-.plan { display: flex; justify-content: space-between; align-items: start; height: 46px; padding: 8px 8px 8px 16px; border-radius: 23px; background: #000; color: #fff; font: 400 21px/calc(30px + .224em) var(--display); /* the font sits high in its line, so the extra centres it */ letter-spacing: -.04em; font-variant-ligatures: common-ligatures; }
-.plan:hover { color: #fff; }
-.plan span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #1d0a5e; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: calc(100% - 160px); margin: 202px auto 0; }
+.plan { display: flex; justify-content: space-between; align-items: start; height: 46px; padding: 7px; border: 1px solid #dedede; border-radius: 4px; background: #fff; color: #000; font: 400 18px/calc(30px + .224em) var(--display); /* the font sits high in its line, so the extra centres it */ letter-spacing: -.04em; font-variant-ligatures: common-ligatures; }
+.plan:hover { border-color: #c9a3b6; color: #000; }
+.plan span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 2px; background: linear-gradient(160deg, #2f0a9c, #d63bc0 55%, #e8407f); color: #fff; }
+.plan .i { width: 16px; height: 16px; transition: transform .2s; }
 
 /* Footer. --u is one Figma pixel of the photo arch, so the arch can shrink on smaller screens */
-footer { --u: 1px; position: relative; width: 1280px; max-width: calc(100% - 160px); height: 736px; margin: 56px auto 0; }
+footer { --u: 1px; position: relative; max-width: calc(100% - 160px); height: 736px; margin: 56px auto 0; }
 .foot-top { display: flex; justify-content: space-between; padding-top: 22px; }
 .logo.big { width: 125px; height: 43px; margin-top: 2px; }
 .foot-contact { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; line-height: 24px; letter-spacing: 0; }
@@ -283,7 +286,7 @@ footer { --u: 1px; position: relative; width: 1280px; max-width: calc(100% - 160
 .select select { transition: border-color .2s, box-shadow .2s; }
 .select select:hover { border-color: #c9a3b6; }
 .select select:focus-visible { outline: 0; border-color: var(--pink); box-shadow: 0 0 0 3px rgb(213 50 123 / .18); }
-.btn, .plan { transition: background .2s, color .2s, box-shadow .2s, scale .15s; }
+.btn, .plan { transition: background .2s, border-color .2s, color .2s, box-shadow .2s, scale .15s; }
 .btn:hover { box-shadow: 0 4px 12px rgb(213 50 123 / .28); }
 .story .slot { transition: scale .8s cubic-bezier(.2, .7, .2, 1); }
 .steps img { transition: translate .35s ease-out; }
@@ -305,6 +308,21 @@ footer { --u: 1px; position: relative; width: 1280px; max-width: calc(100% - 160
   .pick:hover:not(:active) .disc { transform: translateY(-3px); }
   .plan:hover .i { transform: translate(1px, -1px); }
 }
+/* Hero intro, once on load. The photo stays still: its white cutout has to stay behind the panel */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > *, h1 .grad, .person { animation: rise .8s calc(var(--at) * 1s) cubic-bezier(.2, .7, .2, 1) backwards; }
+  .badges { --at: .1; }
+  h1 { --at: .2; }
+  h1 .grad { --at: .35; }
+  .hero-copy > p { --at: .5; }
+  .journey { --at: .6; }
+  .person { --at: .75; }
+  .instant { animation: slide-in .9s .9s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .instant:nth-child(2) { animation-delay: .8s; }
+  .instant:nth-child(3) { animation-delay: .7s; }
+}
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes slide-in { from { opacity: 0; translate: calc(70 * var(--s)) 0; } }
 @keyframes settle { from { scale: .92; } }
 @keyframes beat { 25%, 75% { scale: 1.25; } 50% { scale: 1; } }
 
@@ -338,13 +356,12 @@ footer { --u: 1px; position: relative; width: 1280px; max-width: calc(100% - 160
   .copyright { transform: scale(1.02); }
   .copyright text { font-size: 17px; }
 }
-@media (max-width: 1140px) { .plan { font-size: 17px; } }
+@media (max-width: 1140px) and (min-width: 1000.02px) { .plan { font-size: 17px; } }
 @media (max-width: 1000px) {
   .founder { max-width: calc(100% - 40px); }
   .groups { max-width: 100%; }
   .steps { padding-inline: 20px; }
   footer { max-width: calc(100% - 144px); }
-  .plan { font-size: 21px; }
   .plans { grid-template-columns: minmax(0, 1fr); max-width: calc(100% - 144px); }
   .copyright { transform: scale(1.04); }
   .copyright text { font-size: 23px; }
@@ -414,7 +431,6 @@ footer { --u: 1px; position: relative; width: 1280px; max-width: calc(100% - 160
   .pick small .i { display: none; }
   .portrait { width: 100%; max-width: 380px; margin: 0 auto; }
   .plans { max-width: calc(100% - 40px); }
-  .plan { font-size: 20px; }
   footer { --u: min(.72px, (100vw - 40px) / 615); display: block; max-width: calc(100% - 40px); padding-bottom: 76px; } /* room for the photo stack in the corner */
   .foot-top { padding-top: 0; }
   .logo.big { width: 104px; height: 36px; }
@@ -436,7 +452,6 @@ footer { --u: 1px; position: relative; width: 1280px; max-width: calc(100% - 160
 @media (max-width: 360px) {
   .facts dd { font-size: 29px; }
   .foot-contact { font-size: 12px; }
-  .plan { font-size: 18px; }
   .offices address { font-size: 10.4px; }
   .copyright text { font-size: 24px; }
 }
